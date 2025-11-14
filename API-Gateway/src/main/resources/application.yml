@@ -1,0 +1,177 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # Auth Service Routes
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - RewritePath=/api/auth/(?<path>.*), /api/auth/$\{path}
+        
+        # Customer Service Routes
+        - id: customer-service
+          uri: lb://customer-service
+          predicates:
+            - Path=/api/customers/**
+          filters:
+            - RewritePath=/api/customers/(?<path>.*), /api/customers/$\{path}
+            - name: AuthenticationFilter
+        
+        # Property Service Routes
+        - id: property-service
+          uri: lb://property-service
+          predicates:
+            - Path=/api/properties/**
+          filters:
+            - RewritePath=/api/properties/(?<path>.*), /api/properties/$\{path}
+            - name: AuthenticationFilter
+        
+        # Agent Service Routes
+        - id: agent-service
+          uri: lb://agent-service
+          predicates:
+            - Path=/api/agents/**
+          filters:
+            - RewritePath=/api/agents/(?<path>.*), /api/agents/$\{path}
+            - name: AuthenticationFilter
+        
+        # Book Service Routes
+        - id: book-service
+          uri: lb://book-service
+          predicates:
+            - Path=/api/bookings/**
+          filters:
+            - RewritePath=/api/bookings/(?<path>.*), /api/bookings/$\{path}
+            - name: AuthenticationFilter
+      
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+            exposedHeaders:
+              - Authorization
+  
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+
+jwt:
+  secret: mySecretKeyForAuthService
+  expiration: 86400
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    com.example.API_Gateway: DEBUG
+
+---
+# Docker profile configuration
+spring:
+  config:
+    activate:
+      on-profile: docker
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - RewritePath=/api/auth/(?<path>.*), /api/auth/$\{path}
+        - id: customer-service
+          uri: lb://customer-service
+          predicates:
+            - Path=/api/customers/**
+          filters:
+            - RewritePath=/api/customers/(?<path>.*), /api/customers/$\{path}
+            - name: AuthenticationFilter
+        - id: property-service
+          uri: lb://property-service
+          predicates:
+            - Path=/api/properties/**
+          filters:
+            - RewritePath=/api/properties/(?<path>.*), /api/properties/$\{path}
+            - name: AuthenticationFilter
+        - id: agent-service
+          uri: lb://agent-service
+          predicates:
+            - Path=/api/agents/**
+          filters:
+            - RewritePath=/api/agents/(?<path>.*), /api/agents/$\{path}
+            - name: AuthenticationFilter
+        - id: book-service
+          uri: lb://book-service
+          predicates:
+            - Path=/api/bookings/**
+          filters:
+            - RewritePath=/api/bookings/(?<path>.*), /api/bookings/$\{path}
+            - name: AuthenticationFilter
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+            exposedHeaders:
+              - Authorization
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    hostname: api-gateway
+
+jwt:
+  secret: mySecretKeyForAuthService
+  expiration: 86400

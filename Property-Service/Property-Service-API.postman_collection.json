@@ -1,0 +1,158 @@
+{
+  "info": {
+    "name": "Property Service API",
+    "description": "REST API endpoints for Property Service - Real Estate Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Properties",
+      "item": [
+        {
+          "name": "Add Property",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Luxury Villa\",\n  \"description\": \"Beautiful 4BHK villa with private pool and garden\",\n  \"location\": \"Mumbai\",\n  \"price\": 25000000.00,\n  \"propertyType\": \"Villa\",\n  \"available\": true,\n  \"ownerId\": 101\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/add",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", "add"]
+            }
+          }
+        },
+        {
+          "name": "Get All Properties",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Property by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Properties by Location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/location/Mumbai",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", "location", "Mumbai"]
+            }
+          }
+        },
+        {
+          "name": "Get Properties by Type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/type/Villa",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", "type", "Villa"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sample Data - Add Multiple Properties",
+      "item": [
+        {
+          "name": "Add Apartment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Modern Apartment in Koramangala\",\n  \"description\": \"3BHK spacious apartment with balcony\",\n  \"location\": \"Bangalore\",\n  \"price\": 8500000.00,\n  \"propertyType\": \"Apartment\",\n  \"available\": true,\n  \"ownerId\": 102\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/add",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", "add"]
+            }
+          }
+        },
+        {
+          "name": "Add Commercial Plot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Commercial Plot in Cyber City\",\n  \"description\": \"Prime location commercial plot\",\n  \"location\": \"Gurgaon\",\n  \"price\": 15000000.00,\n  \"propertyType\": \"Plot\",\n  \"available\": true,\n  \"ownerId\": 103\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/add",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", "add"]
+            }
+          }
+        },
+        {
+          "name": "Add PentHouse",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sea View Penthouse\",\n  \"description\": \"5BHK penthouse with stunning sea views\",\n  \"location\": \"Mumbai\",\n  \"price\": 35000000.00,\n  \"propertyType\": \"PentHouse\",\n  \"available\": true,\n  \"ownerId\": 104\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/add",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", "add"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

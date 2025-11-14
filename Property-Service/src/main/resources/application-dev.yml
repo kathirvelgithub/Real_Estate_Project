@@ -1,0 +1,32 @@
+# Development Profile - H2 In-Memory Database
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:property_db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: true
+  
+  sql:
+    init:
+      mode: always
+
+# H2 Console accessible at: http://localhost:8081/h2-console
+# JDBC URL: jdbc:h2:mem:property_db
+# Username: sa
+# Password: (leave blank)

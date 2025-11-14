@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: Customer_Service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/customer_db}
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update # for development; consider Flyway for production migrations
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:mySecretKeyForJWTTokenGenerationThatIsVeryLongAndSecure123456789012345678901234567890}
+  expiration: ${JWT_EXPIRATION:3600000} # 1 hour in milliseconds
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:86400000} # 24 hours in milliseconds
+
+eureka:
+  client:
+    # Provide Eureka server URL via environment or keep placeholder
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URI:http://localhost:8761/eureka}
+
+#eureka:
+#  client:
+#    register-with-eureka: false
+#    fetch-registry: false
+
+
+logging:
+  level:
+    root: INFO
+    com.example.Customer_Service: DEBUG
+
+---
+# Development profile using H2 in-memory database for quick local startup
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:customerdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+---
+# Docker profile configuration  
+spring:
+  config:
+    activate:
+      on-profile: docker
+  application:
+    name: customer-service
+  datasource:
+    url: jdbc:postgresql://customer-db:5432/customer_db
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: 8085
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    hostname: customer-service
+
+jwt:
+  secret: mySecretKeyForJWTTokenGenerationThatIsVeryLongAndSecure123456789012345678901234567890
+  expiration: 3600000
+  refresh-expiration: 86400000

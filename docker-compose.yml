@@ -1,0 +1,328 @@
+services:
+  # PostgreSQL Database for Auth Service
+  auth-db:
+    image: postgres:15-alpine
+    container_name: auth-database
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth_data:/var/lib/postgresql/data
+      - ./init-scripts/auth-init.sql:/docker-entrypoint-initdb.d/auth-init.sql
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d auth_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PostgreSQL Database for Customer Service
+  customer-db:
+    image: postgres:15-alpine
+    container_name: customer-database
+    environment:
+      POSTGRES_DB: customer_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5433:5432"
+    volumes:
+      - customer_data:/var/lib/postgresql/data
+      - ./init-scripts/customer-init.sql:/docker-entrypoint-initdb.d/customer-init.sql
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d customer_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PostgreSQL Database for Agent Service
+  agent-db:
+    image: postgres:15-alpine
+    container_name: agent-database
+    environment:
+      POSTGRES_DB: agent_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5434:5432"
+    volumes:
+      - agent_data:/var/lib/postgresql/data
+      - ./init-scripts/agent-init.sql:/docker-entrypoint-initdb.d/agent-init.sql
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agent_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PostgreSQL Database for Property Service
+  property-db:
+    image: postgres:15-alpine
+    container_name: property-database
+    environment:
+      POSTGRES_DB: property_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5435:5432"
+    volumes:
+      - property_data:/var/lib/postgresql/data
+      - ./init-scripts/property-init.sql:/docker-entrypoint-initdb.d/property-init.sql
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d property_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PostgreSQL Database for Book Service
+  book-db:
+    image: postgres:15-alpine
+    container_name: book-database
+    environment:
+      POSTGRES_DB: book_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5436:5432"
+    volumes:
+      - book_data:/var/lib/postgresql/data
+      - ./init-scripts/book-init.sql:/docker-entrypoint-initdb.d/book-init.sql
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d book_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Eureka Service Discovery
+  eureka-server:
+    build:
+      context: ./Eureka_Server
+      dockerfile: Dockerfile
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8761/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ./Auth-Service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      auth-db:
+        condition: service_healthy
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8084/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Customer Service
+  customer-service:
+    build:
+      context: ./Customer_Service
+      dockerfile: Dockerfile
+    container_name: customer-service
+    ports:
+      - "8085:8085"  # Match internal port from application.yml
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      customer-db:
+        condition: service_healthy
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "ps aux | grep -v grep | grep java || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Agent Service
+  agent-service:
+    build:
+      context: ./Agent-Service
+      dockerfile: Dockerfile
+    container_name: agent-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      agent-db:
+        condition: service_healthy
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "ps aux | grep -v grep | grep java || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Property Service
+  property-service:
+    build:
+      context: ./Property-Service
+      dockerfile: Dockerfile
+    container_name: property-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      property-db:
+        condition: service_healthy
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "ps aux | grep -v grep | grep java || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Book Service
+  book-service:
+    build:
+      context: ./Book-Service
+      dockerfile: Dockerfile
+    container_name: book-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      book-db:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      customer-service:
+        condition: service_healthy
+      property-service:
+        condition: service_healthy
+      agent-service:
+        condition: service_healthy
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "ps aux | grep -v grep | grep java || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./API-Gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      customer-service:
+        condition: service_healthy
+      property-service:
+        condition: service_healthy
+      agent-service:
+        condition: service_healthy
+      book-service:
+        condition: service_healthy
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD-SHELL", "ps aux | grep -v grep | grep java || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Redis for caching (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - real-estate-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Adminer for database management
+  adminer:
+    image: adminer:4.8.1
+    container_name: database-admin
+    ports:
+      - "8090:8080"
+    networks:
+      - real-estate-network
+    depends_on:
+      - auth-db
+      - customer-db
+      - agent-db
+      - property-db
+      - book-db
+
+volumes:
+  auth_data:
+  customer_data:
+  agent_data:
+  property_data:
+  book_data:
+  redis_data:
+
+networks:
+  real-estate-network:
+    driver: bridge
